@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T-Rex Runner</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #fff;
+    }
+    canvas {
+      border: 2px solid #000;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="800" height="200"></canvas>
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const groundY = canvas.height - 10;
+
+    let trex = {
+      x: 50,
+      y: groundY - 40,
+      width: 40,
+      height: 40,
+      dy: 0,
+      jumping: false
+    };
+
+    let gravity = 0.5;
+    let jumpStrength = -10;
+
+    let cactus = {
+      x: 600,
+      y: groundY - 30,
+      width: 20,
+      height: 30
+    };
+
+    let speed = 5;
+    let gameOver = false;
+    let score = 0;
+
+    function update() {
+      if (gameOver) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Ground
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, groundY, canvas.width, 2);
+
+      // Gravity & jump physics
+      trex.y += trex.dy;
+      if (trex.y + trex.height < groundY) {
+        trex.dy += gravity;
+      } else {
+        trex.y = groundY - trex.height;
+        trex.dy = 0;
+        trex.jumping = false;
+      }
+
+      // Move cactus
+      cactus.x -= speed;
+      if (cactus.x + cactus.width < 0) {
+        cactus.x = canvas.width;
+        score++;
+      }
+
+      // Draw T-Rex
+      ctx.fillStyle = "black";
+      ctx.fillRect(trex.x, trex.y, trex.width, trex.height);
+
+      // Draw cactus
+      ctx.fillStyle = "green";
+      ctx.fillRect(cactus.x, cactus.y, cactus.width, cactus.height);
+
+      // Collision detection
+      if (trex.x < cactus.x + cactus.width &&
+          trex.x + trex.width > cactus.x &&
+          trex.y < cactus.y + cactus.height &&
+          trex.y + trex.height > cactus.y) {
+        gameOver = true;
+      }
+
+      // Score
+      ctx.fillStyle = "black";
+      ctx.font = "20px monospace";
+      ctx.fillText("Score: " + score, 650, 30);
+
+      if (!gameOver) requestAnimationFrame(update);
+      else {
+        ctx.fillStyle = "red";
+        ctx.font = "30px monospace";
+        ctx.fillText("GAME OVER", canvas.width / 2 - 80, canvas.height / 2);
+      }
+    }
+
+    // Keyboard controls
+    document.addEventListener("keydown", (e) => {
+      if ((e.code === "Space" || e.code === "ArrowUp") && !trex.jumping) {
+        trex.dy = jumpStrength;
+        trex.jumping = true;
+      }
+      if (e.code === "KeyR" && gameOver) {
+        trex.y = groundY - trex.height;
+        trex.dy = 0;
+        trex.jumping = false;
+        cactus.x = 600;
+        score = 0;
+        gameOver = false;
+        update();
+      }
+    });
+
+    // Touch / Click controls
+    canvas.addEventListener("touchstart", () => {
+      if (!trex.jumping) {
+        trex.dy = jumpStrength;
+        trex.jumping = true;
+      }
+    });
+    canvas.addEventListener("mousedown", () => {
+      if (!trex.jumping) {
+        trex.dy = jumpStrength;
+        trex.jumping = true;
+      }
+    });
+
+    update();
+  </script>
+</body>
+</html>
